@@ -5,8 +5,10 @@ public class InterfazUsuario {
 
     private CatalogoDeRutinas catalogo;
     private PlanificadorSemanal planificador;
+    // Con estos máximos se crean las rutinas nuevas y las que se cargan de fichero
     private int maxEjercicios;
     private int maxEstiramientos;
+    // Crea la interfaz con un catálogo vacío y un planificador sin entrenamientos.
 
     public InterfazUsuario(int maxEjercicios, int maxEstiramientos,
                            int maxRutinasEnCatalogo) {
@@ -16,10 +18,12 @@ public class InterfazUsuario {
         this.planificador = new PlanificadorSemanal();
     }
 
+
     public InterfazUsuario(int maxEjercicios, int maxEstiramientos,
                            int maxRutinasEnCatalogo, String archivoRutinas) {
+        // this(...) llama al otro constructor para no repetir código
         this(maxEjercicios, maxEstiramientos, maxRutinasEnCatalogo);
-
+// Mismos mensajes que la opción 5 del menú
         try {
             catalogo.cargarRutinasDeArchivo(
                     archivoRutinas, maxEjercicios, maxEstiramientos);
@@ -28,7 +32,7 @@ public class InterfazUsuario {
             System.out.println("Error al cargar el archivo.");
         }
     }
-
+// Arranca el programa: crea el Scanner del teclado y enseña el menú principal.
     public void iniciar() {
         Scanner scanner = new Scanner(System.in);
         menuPrincipal(scanner);
@@ -47,10 +51,10 @@ public class InterfazUsuario {
             System.out.println();
 
             int opcion;
-
+            // Pedimos la opción hasta que sea un número del 1 al 7
             while (true) {
                 System.out.print("Elige una opción: ");
-
+                // Si ya no queda nada que leer, salimos del programa
                 if (!scanner.hasNextLine()) {
                     return;
                 }
@@ -66,7 +70,7 @@ public class InterfazUsuario {
                     // La entrada no es un número.
                 }
             }
-
+            // Cada opción llama a su método
             switch (opcion) {
                 case 1:
                     agregarRutina(scanner);
@@ -93,7 +97,10 @@ public class InterfazUsuario {
             }
         }
     }
-
+/**
+ * Opción 1: pide el nombre, los ejercicios y los estiramientos (hasta escribir "fin")
+ * y mete la rutina nueva en el catálogo.
+ */
     private void agregarRutina(Scanner scanner) {
         System.out.print("Nombre de la rutina: ");
 
@@ -107,7 +114,7 @@ public class InterfazUsuario {
 
         System.out.println(
                 "Introduce los ejercicios (una línea por ejercicio, escribe 'fin' para terminar):");
-
+        // Se lee hasta "fin" aunque ya no quepan más: agregarEjercicio avisa y descarta los que sobran
         while (scanner.hasNextLine()) {
             String ejercicio = scanner.nextLine();
 
@@ -130,14 +137,14 @@ public class InterfazUsuario {
 
             nueva.agregarEstiramiento(estiramiento);
         }
-
+        // Si el catálogo está lleno, agregarRutina devuelve false
         if (catalogo.agregarRutina(nueva)) {
             System.out.println("¡Rutina agregada exitosamente!");
         } else {
             System.out.println("No se pudo añadir la rutina.");
         }
     }
-
+//Opción 2: busca una rutina y, si el usuario elige una, enseña el menú para editarla.
     private void consultarRutina(Scanner scanner) {
         Rutina seleccionada = buscarRutinaPorNombre(scanner);
 
@@ -145,7 +152,10 @@ public class InterfazUsuario {
             editarRutina(scanner, seleccionada);
         }
     }
-
+/**
+ * Pide un texto, enseña las rutinas cuyo nombre lo contiene y deja elegir una.
+ * Devuelve null si el usuario escribe -FIN- o si no se encuentra ninguna.
+ */
     private Rutina buscarRutinaPorNombre(Scanner scanner) {
         System.out.print(
                 "Introduce el texto de la rutina a buscar (-FIN- para volver): ");
@@ -168,14 +178,14 @@ public class InterfazUsuario {
         }
 
         System.out.println("Rutinas encontradas:");
-
+        // Las enseñamos numeradas desde 1
         for (int i = 0; i < encontradas.length; i++) {
             System.out.println((i + 1) + ". " + encontradas[i].getNombre());
         }
 
         return seleccionarRutina(scanner, encontradas);
     }
-
+//Pide el número de una de las rutinas encontradas hasta que sea válido.
     private Rutina seleccionarRutina(Scanner scanner, Rutina[] encontradas) {
         while (true) {
             System.out.print("Elige una rutina: ");
@@ -251,10 +261,11 @@ public class InterfazUsuario {
             }
         }
     }
-
+ //Opción 3: enseña el plan de la semana, pide un día y una rutina y planifica esa rutina para ese día.
     private void planificarEntrenamientos(Scanner scanner) {
         System.out.println(
                 "Planificación de entrenamientos para la semana:");
+        // print y no println: la tabla ya termina con una línea en blanc
         System.out.print(planificador);
 
         while (true) {
@@ -271,7 +282,7 @@ public class InterfazUsuario {
             if (posicion == -1) {
                 continue;
             }
-
+            // La rutina se busca y se elige igual que en la opción 2
             Rutina seleccionada = buscarRutinaPorNombre(scanner);
 
             if (seleccionada == null) {
@@ -286,7 +297,7 @@ public class InterfazUsuario {
             return;
         }
     }
-
+// Opción 4: pide un nombre de fichero y guarda en él todas las rutinas del catálogo.
     private void guardarRutinas(Scanner scanner) {
         System.out.print(
                 "Introduce el nombre del archivo donde guardar las rutinas: ");
@@ -304,7 +315,7 @@ public class InterfazUsuario {
             System.out.println("Error al guardar el archivo.");
         }
     }
-
+//Opción 5: pide la ruta de un fichero y añade al catálogo las rutinas que
     private void cargarRutinas(Scanner scanner) {
         System.out.print(
                 "Introduce la ruta del archivo de donde cargar las rutinas: ");
@@ -323,7 +334,7 @@ public class InterfazUsuario {
             System.out.println("Error al cargar el archivo.");
         }
     }
-
+    //Opción 6: pide un nombre de fichero y guarda en él el plan de la semana.
     private void guardarPlanSemanal(Scanner scanner) {
         System.out.print(
                 "Introduce el nombre del archivo donde guardar el plan semanal: ");
